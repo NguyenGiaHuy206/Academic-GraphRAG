@@ -1,0 +1,11 @@
+{
+  "env": [
+    {
+      "key": "NEXT_PUBLIC_API_URL",
+      "value": "https://api.graphscholar.com"
+    }
+  ],
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "envPrefix": "NEXT_PUBLIC_"
+}

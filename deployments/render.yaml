@@ -1,0 +1,17 @@
+name: Render Deployment
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Deploy to Render
+        env:
+          RENDER_DEPLOY_HOOK_ID: ${{ secrets.RENDER_DEPLOY_HOOK_ID }}
+        run: |
+          curl https://api.render.com/deploy/srv-$RENDER_DEPLOY_HOOK_ID?key=${{ secrets.RENDER_DEPLOY_KEY }}

@@ -1,0 +1,5 @@
+What is the main topic and key contributions of the paper?
+Summarize the methodology in 2-3 sentences.
+What are the main findings or results?
+How does this relate to previous work in the field?
+What are the limitations and future work suggestions?

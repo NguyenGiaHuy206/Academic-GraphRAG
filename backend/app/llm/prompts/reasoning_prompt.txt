@@ -1,0 +1,5 @@
+Analyze the logical flow of the argument presented in this paper.
+What are the underlying assumptions?
+Are the conclusions supported by the evidence?
+What potential gaps or weaknesses exist in the reasoning?
+How could the argumentation be strengthened?

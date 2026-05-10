@@ -1,0 +1,6 @@
+Identify and list all relevant citations in the provided documents.
+For each citation, provide:
+- The cited work title or identifier
+- The context in which it's cited
+- The relevance to the main query
+- The confidence score for relevance
