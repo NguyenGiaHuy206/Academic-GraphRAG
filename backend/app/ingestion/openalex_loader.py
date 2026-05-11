@@ -12,6 +12,15 @@ load_dotenv()
 class OpenAlexLoader:
 
     BASE_URL = "https://api.openalex.org/works"
+    topics = [
+        "large language model",
+        "retrieval augmented generation",
+        "knowledge graph reasoning",
+        "graph neural network",
+        "multi agent llm",
+        "tool augmented llm",
+        "llm reasoning"
+    ]
 
     def __init__(
         self,
@@ -27,43 +36,55 @@ class OpenAlexLoader:
 
     def fetch_papers(self):
         all_papers = []
-        for page in range(1, self.max_pages + 1):
-            params = {
-                "filter": "concepts.id:C41008148",
-                "per-page": self.per_page,
-                "page": page,
-                "mailto": self.email,
-                "select": ",".join([
-                    "id",
-                    "title",
-                    "abstract_inverted_index",
-                    "publication_year",
-                    "referenced_works",
-                    "cited_by_count",
-                    "concepts",
-                    "authorships"
-                ])
-            }
+        seen_ids = set()
+        for topic in self.topics:
+            print(f"\nFetching topic: {topic}")
+            for page in range(1, self.max_pages + 1):
+                params = {
+                    "search": topic,
+                    "per-page": self.per_page,
+                    "page": page,
+                    "mailto": self.email,
+                    "select": ",".join([
+                        "id",
+                        "title",
+                        "abstract_inverted_index",
+                        "publication_year",
+                        "referenced_works",
+                        "cited_by_count",
+                        "concepts",
+                        "authorships"
+                    ])
+                }
+                try:
+                    response = requests.get(
+                        self.BASE_URL,
+                        params=params,
+                        timeout=30
+                    )
+                    response.raise_for_status()
+                except requests.exceptions.RequestException as e:
 
-            try:
-                response = requests.get(
-                    self.BASE_URL,
-                    params=params,
-                    timeout=30
+                    print(
+                        f"Request failed "
+                        f"for topic {topic}, page {page}: {e}"
+                    )
+                    continue
+                data = response.json()
+                papers = data["results"]
+                print(
+                    f"Fetched topic={topic}, "
+                    f"page={page}, "
+                    f"papers={len(papers)}"
                 )
+                for paper in papers:
+                    paper_id = paper.get("id")
+                    if paper_id not in seen_ids:
+                        seen_ids.add(paper_id)
+                        all_papers.append(paper)
+                time.sleep(1)
 
-                response.raise_for_status()
-
-            except requests.exceptions.RequestException as e:
-                print(f"Request failed on page {page}: {e}")
-                continue
-
-            data = response.json()
-            papers = data["results"]
-            print(f"Fetched page {page}: {len(papers)} papers")
-            all_papers.extend(papers)
-            print(f"Total papers collected: {len(all_papers)}")
-            time.sleep(1)
+        print(f"\nTotal unique papers: {len(all_papers)}")
 
         return all_papers
 
@@ -155,7 +176,7 @@ class OpenAlexLoader:
 if __name__ == "__main__":
     loader = OpenAlexLoader(
         per_page=200,
-        max_pages=5,
-        output_path="data/raw/papers.jsonl"
+        max_pages=30,
+        output_path="data/raw/openalex/papers.jsonl"
     )
     loader.run()
