@@ -13,31 +13,39 @@ class Preprocessor:
     def load_jsonl(self, file_path: str):
         """Load JSONL file."""
         with open(file_path, "r", encoding="utf-8") as f:
-            return [json.loads(line) for line in f]
+            return [json.loads(line) for line in f if line.strip()]
 
     def clean_paper(self, paper: Dict[str, Any]) -> Dict[str, Any]:
         """Clean and normalize paper data."""
-        paper["title"] = paper["title"] = self.normalize_text(
-            paper.get("title") or "")
-        paper["abstract"] = paper["abstract"] = self.normalize_text(
-            paper.get("abstract") or "")
+        paper["title"] = self.normalize_text(paper.get("title") or "")
+        paper["abstract"] = self.normalize_text(paper.get("abstract") or "")
 
         if len(paper["abstract"].split()) < 30:
             return None
         return paper
 
     def normalize_text(self, text):
-        text = text.lower()
-        text = re.sub(r"[^a-z0-9\s]", " ", text)
+        text = str(text).lower()
+        text = re.sub(r"[^a-z0-9\s\-_./]", " ", text)
         text = re.sub(r"\s+", " ", text)
         return text.strip()
+
+    def duplicate_key(self, paper: Dict[str, Any]) -> str:
+        """Build a stable key for duplicate detection."""
+        paper_id = paper.get("id")
+        if paper_id:
+            return f"id:{paper_id}"
+
+        normalized_title = self.normalize_text(paper.get("title") or "")
+        year = paper.get("year") or ""
+        return f"title:{normalized_title}:{year}"
 
     def remove_duplicates(self, papers: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """Remove duplicate papers."""
         seen = set()
         unique_papers = []
         for paper in papers:
-            key = paper.get("id")
+            key = self.duplicate_key(paper)
             if key not in seen:
                 seen.add(key)
                 unique_papers.append(paper)
@@ -76,4 +84,4 @@ class Preprocessor:
 if __name__ == "__main__":
     preprocessor = Preprocessor(
         output_path="data/processed/cleaned_papers.jsonl")
-    preprocessor.run(input_path="data/raw/openalex/papers.jsonl")
+    preprocessor.run(input_path="data/processed/merged_papers.jsonl")

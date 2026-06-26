@@ -12,32 +12,39 @@ load_dotenv()
 class OpenAlexLoader:
 
     BASE_URL = "https://api.openalex.org/works"
-    topics = [
-        "large language model",
-        "retrieval augmented generation",
-        "knowledge graph reasoning",
-        "graph neural network",
-        "multi agent llm",
-        "tool augmented llm",
-        "llm reasoning"
-    ]
 
     def __init__(
         self,
         per_page=200,
         max_pages=5,
-        output_path="data/raw/openalex/papers.jsonl"
+        output_path="data/raw/openalex/papers.jsonl",
+        topics=None
     ):
-
         self.per_page = per_page
         self.max_pages = max_pages
         self.output_path = output_path
         self.email = os.getenv("OPENALEX_EMAIL")
 
-    def fetch_papers(self):
+        self.topics = topics or [
+            "large language model",
+            "llm",
+            "transformer",
+            "retrieval augmented generation",
+            "rag",
+            "rlhf",
+            "lora",
+            "instruction tuning",
+            "prompt engineering",
+            "graph rag",
+            "graph-rag",
+            "knowledge graph",
+            "transformer language model"
+        ]
+
+    def fetch_papers(self, topics):
         all_papers = []
         seen_ids = set()
-        for topic in self.topics:
+        for topic in topics:
             print(f"\nFetching topic: {topic}")
             for page in range(1, self.max_pages + 1):
                 params = {
@@ -53,7 +60,8 @@ class OpenAlexLoader:
                         "referenced_works",
                         "cited_by_count",
                         "concepts",
-                        "authorships"
+                        "authorships",
+                        "open_access"
                     ])
                 }
                 try:
@@ -108,23 +116,32 @@ class OpenAlexLoader:
         abstract = self.reconstruct_abstract(
             paper.get("abstract_inverted_index")
         )
-
         if not abstract:
             return None
-
         authors = []
-
         for author in paper.get("authorships", []):
             if author.get("author"):
-                authors.append(
-                    author["author"]["display_name"]
-                )
+                author_name = author["author"].get("display_name")
+                if author_name:
+                    authors.append(author_name)
+        authors = list(dict.fromkeys(authors))
+
+        institutions = []
+        for authorship in paper.get("authorships", []):
+            for institution in authorship.get("institutions", []):
+                institution_name = institution.get("display_name")
+                if institution_name:
+                    institutions.append(institution_name)
+        institutions = list(dict.fromkeys(institutions))
 
         concepts = []
-
         for concept in paper.get("concepts", []):
             if concept.get("score", 0) > 0.5:
                 concepts.append(concept["display_name"])
+        concepts = list(dict.fromkeys(concepts))
+
+        open_access = paper.get("open_access") or {}
+        pdf_url = open_access.get("oa_url") or ""
 
         normalized = {
             "id": paper.get("id"),
@@ -134,7 +151,11 @@ class OpenAlexLoader:
             "authors": authors,
             "concepts": concepts,
             "citations": paper.get("cited_by_count"),
-            "references": paper.get("referenced_works")
+            "references": paper.get("referenced_works"),
+            "institutions": institutions,
+            "pdf_url": pdf_url,
+            "source": "openalex",
+            "source_priority": 1
         }
 
         return normalized
@@ -156,20 +177,13 @@ class OpenAlexLoader:
         print(f"Saved {len(papers)} papers")
 
     def run(self):
-
-        raw_papers = self.fetch_papers()
-
+        raw_papers = self.fetch_papers(self.topics)
         normalized_papers = []
-
         for paper in raw_papers:
-
             normalized = self.normalize_paper(paper)
-
             if normalized:
                 normalized_papers.append(normalized)
-
         self.save_jsonl(normalized_papers)
-
         return normalized_papers
 
 

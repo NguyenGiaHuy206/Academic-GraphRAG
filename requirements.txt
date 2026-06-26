@@ -2,3 +2,11 @@ fastapi
 uvicorn 
 pydantic_settings
 requests
+feedparser
+python-dotenv
+tqdm
+PyMuPDF
+sentence-transformers
+qdrant-client
+neo4j
+openai

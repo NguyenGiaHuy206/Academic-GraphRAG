@@ -3,9 +3,12 @@ from pathlib import Path
 from typing import Dict, Any, List
 import json
 import re
-import os
-from dotenv import load_dotenv
-from .preprocess import Preprocessor
+
+try:
+    from app.ingestion.preprocess import Preprocessor
+except ImportError:
+    from backend.app.ingestion.preprocess import Preprocessor
+
 
 class TopicFilter:
     """Filter papers by topic."""
@@ -27,7 +30,7 @@ class TopicFilter:
     def load_jsonl(self, file_path: str):
         """Load JSONL file."""
         with open(file_path, "r", encoding="utf-8") as f:
-            return [json.loads(line) for line in f]
+            return [json.loads(line) for line in f if line.strip()]
 
     def keyword_match_score(self, text, keywords):
 
@@ -44,7 +47,7 @@ class TopicFilter:
 
         return score
 
-    def is_relevant_paper(self, paper, threshold: int = 3) -> bool:
+    def is_relevant_paper(self, paper, threshold: int) -> bool:
 
         title = self.preprocessor.normalize_text(
             paper.get("title", "")
@@ -91,7 +94,7 @@ class TopicFilter:
 
         return final_score >= threshold
 
-    def filter_papers(self,papers: List[Dict[str, Any]],threshold: int = 3) -> List[Dict[str, Any]]:
+    def filter_papers(self, papers: List[Dict[str, Any]], threshold: int = 3) -> List[Dict[str, Any]]:
         filtered = []
         for paper in papers:
             if self.is_relevant_paper(paper, threshold):
@@ -114,7 +117,7 @@ class TopicFilter:
 
         print(f"Saved {len(papers)} papers")
 
-    def run(self, input_path: str, output_path: str, threshold: int = 3):
+    def run(self, input_path: str, output_path: str, threshold: int):
         self.output_path = output_path
         raw_papers = self.load_jsonl(input_path)
         filtered_papers = self.filter_papers(raw_papers, threshold)
@@ -134,15 +137,15 @@ if __name__ == "__main__":
         "rlhf",
         "lora",
         "instruction tuning",
-        "prompt engineering"
+        "prompt engineering",
         "graph rag",
+        "graph-rag",
         "knowledge graph",
-        "transformer language model",
-        "llm"
+        "transformer language model"
     ]
     topic_filter = TopicFilter(topics=topics)
     filtered_papers = topic_filter.run(
-        input_path="data/processed/cleaned_papers.jsonl",
-        output_path="data/processed/filtered_papers.jsonl",
-        threshold=0.2
+        input_path="../data/processed/merged_papers.jsonl",
+        output_path="../data/processed/filtered_papers.jsonl",
+        threshold=3
     )

@@ -1,6 +1,5 @@
 """Neo4j client wrapper."""
 from typing import List, Dict, Any, Optional
-from neo4j import GraphDatabase
 
 
 class Neo4jClient:
@@ -15,15 +14,30 @@ class Neo4jClient:
 
     def _connect(self):
         """Connect to Neo4j database."""
-        # TODO: Implement connection logic
-        pass
+        try:
+            from neo4j import GraphDatabase
+        except ImportError as exc:
+            raise ImportError(
+                "neo4j is required for graph database operations. "
+                "Install project requirements before using Neo4j."
+            ) from exc
+
+        self.driver = GraphDatabase.driver(
+            self.uri,
+            auth=(self.user, self.password)
+        )
 
     def execute_query(self, query: str, parameters: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
         """Execute a Cypher query."""
-        # TODO: Implement query execution
-        pass
+        if self.driver is None:
+            self._connect()
+
+        with self.driver.session() as session:
+            result = session.run(query, parameters or {})
+            return [record.data() for record in result]
 
     def close(self):
         """Close database connection."""
-        # TODO: Implement close logic
-        pass
+        if self.driver is not None:
+            self.driver.close()
+            self.driver = None

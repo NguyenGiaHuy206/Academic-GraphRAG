@@ -1,15 +1,21 @@
 """Application configuration."""
 import os
 from typing import Optional
-from pydantic_settings import BaseSettings
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     """Application settings."""
 
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        extra="ignore"
+    )
+
     # Environment
     environment: str = os.getenv("ENVIRONMENT", "development")
-    debug: bool = os.getenv("DEBUG", "false").lower() == "true"
+    debug: bool = False
 
     # Database
     neo4j_uri: str = os.getenv("NEO4J_URI", "bolt://localhost:7687")
@@ -40,8 +46,19 @@ class Settings(BaseSettings):
     reranker_model: str = os.getenv(
         "RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2")
 
-    class Config:
-        env_file = ".env"
+    # Logging
+    log_level: str = os.getenv("LOG_LEVEL", "INFO")
+    log_file: Optional[str] = os.getenv("LOG_FILE")
+
+    @field_validator("debug", mode="before")
+    @classmethod
+    def parse_debug(cls, value):
+        if isinstance(value, bool):
+            return value
+        if value is None:
+            return False
+        value = str(value).strip().lower()
+        return value in {"1", "true", "yes", "y", "on", "debug", "development"}
 
 
 settings = Settings()

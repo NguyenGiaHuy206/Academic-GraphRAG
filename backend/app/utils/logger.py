@@ -1,16 +1,24 @@
 """Logging configuration."""
 import logging
-from app.config import settings
+
+try:
+    from app.config import settings
+except ImportError:
+    from backend.app.config import settings
 
 
 def get_logger(name: str) -> logging.Logger:
     """Get configured logger."""
     logger = logging.getLogger(name)
-    logger.setLevel(getattr(logging, settings.log_level))
+    level = getattr(logging, settings.log_level.upper(), logging.INFO)
+    logger.setLevel(level)
+
+    if logger.handlers:
+        return logger
 
     # Console handler
     console_handler = logging.StreamHandler()
-    console_handler.setLevel(getattr(logging, settings.log_level))
+    console_handler.setLevel(level)
 
     # Formatter
     formatter = logging.Formatter(

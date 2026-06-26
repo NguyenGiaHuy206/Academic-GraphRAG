@@ -1,1 +1,48 @@
-{}
+{
+  "questions": [
+    "What papers discuss retrieval augmented generation?",
+    "Which papers are related to knowledge graphs?"
+  ],
+  "rag": {
+    "system": "rag",
+    "average_answer_overlap": 1.0,
+    "results": [
+      {
+        "question": "What papers discuss retrieval augmented generation?",
+        "expected_answer": "retrieval augmented generation",
+        "retrieved_count": 5,
+        "answer_overlap": 1.0
+      },
+      {
+        "question": "Which papers are related to knowledge graphs?",
+        "expected_answer": "knowledge graph",
+        "retrieved_count": 5,
+        "answer_overlap": 1.0
+      }
+    ]
+  },
+  "graphrag": {
+    "system": "graphrag",
+    "average_answer_overlap": 1.0,
+    "results": [
+      {
+        "question": "What papers discuss retrieval augmented generation?",
+        "expected_answer": "retrieval augmented generation",
+        "retrieved_count": 5,
+        "answer_overlap": 1.0
+      },
+      {
+        "question": "Which papers are related to knowledge graphs?",
+        "expected_answer": "knowledge graph",
+        "retrieved_count": 5,
+        "answer_overlap": 1.0
+      }
+    ]
+  },
+  "comparison": {
+    "rag_average_answer_overlap": 1.0,
+    "graphrag_average_answer_overlap": 1.0,
+    "winner": "tie",
+    "delta": 0.0
+  }
+}

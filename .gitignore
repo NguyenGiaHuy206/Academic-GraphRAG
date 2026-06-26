@@ -85,6 +85,7 @@ dist/
 
 # Testing
 .pytest_cache/
+backend/app/tests/.tmp/
 .coverage
 htmlcov/
 
@@ -101,3 +102,5 @@ deployments/local/
 *.pem
 *.key
 *.crt
+
+data/
